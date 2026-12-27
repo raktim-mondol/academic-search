@@ -46,6 +46,7 @@ from .keyed_enterprise import (
     extract_sciencedirect_fulltext,
     extract_springer_jats_context,
     extract_wiley_tdm_pdf_context,
+    resolve_wos_api_key,
     search_core_works,
     search_ieee_xplore,
     search_publisher_by_member,

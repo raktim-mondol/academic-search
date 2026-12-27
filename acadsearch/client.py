@@ -34,6 +34,7 @@ from .providers import (
     get_work_crossref,
     get_work_openalex,
     resolve_unpaywall_oa,
+    resolve_wos_api_key,
     search_articles_doaj,
     search_arxiv,
     search_core_works,
@@ -94,7 +95,7 @@ class AcademicSearchClient:
         self.openalex_api_key = openalex_api_key or os.environ.get("OPENALEX_API_KEY")
         self.s2_api_key = s2_api_key or os.environ.get("S2_API_KEY") or os.environ.get("SEMANTIC_SCHOLAR_API_KEY")
         self.elsevier_api_key = elsevier_api_key or os.environ.get("ELSEVIER_API_KEY") or os.environ.get("SCOPUS_API_KEY")
-        self.wos_api_key = wos_api_key or os.environ.get("WOS_API_KEY") or os.environ.get("CLARIVATE_API_KEY")
+        self.wos_api_key = resolve_wos_api_key(wos_api_key)
         self.wiley_tdm_token = wiley_tdm_token or os.environ.get("WILEY_TDM_TOKEN") or os.environ.get("TDM_API_TOKEN")
         self.springer_api_key = springer_api_key or os.environ.get("SPRINGER_API_KEY")
         self.ieee_api_key = ieee_api_key or os.environ.get("IEEE_API_KEY")
@@ -119,6 +120,7 @@ class AcademicSearchClient:
         include_bibtex: bool = True,
     ) -> SearchPapersResponse:
         selected = providers or DEFAULT_PAPER_PROVIDERS
+        wos_requested = False
         per_prov_limit = min(max(limit, 5), 25)
         warnings: List[str] = []
         venue_issn = venue if venue and "-" in venue and len(venue) == 9 else None
@@ -201,7 +203,14 @@ class AcademicSearchClient:
                         api_key=self.elsevier_api_key,
                         mailto=self.mailto,
                     )
-                elif p in ("wos", "web_of_science", "clarivate"):
+                elif p in ("wos", "web_of_science", "clarivate", "clarivate_wos"):
+                    if wos_requested:
+                        continue
+                    wos_requested = True
+                    wos_key = resolve_wos_api_key(self.wos_api_key)
+                    if not wos_key:
+                        warnings.append("clarivate_wos: missing_credentials")
+                        continue
                     tasks["clarivate_wos"] = search_wos_documents(
                         client,
                         query=query,
@@ -209,7 +218,7 @@ class AcademicSearchClient:
                         year_max=year_max,
                         issn=venue_issn,
                         limit=per_prov_limit,
-                        api_key=self.wos_api_key,
+                        api_key=wos_key,
                     )
                 elif p in ("springer", "springer_nature", "nature"):
                     tasks["springer_nature"] = search_springer_nature(

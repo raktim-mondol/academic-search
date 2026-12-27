@@ -581,6 +581,10 @@ async def extract_sciencedirect_fulltext(
 # 2. CLARIVATE WEB OF SCIENCE (STARTER v1, EXPANDED & JCR JOURNALS v1)
 # ============================================================================
 
+def resolve_wos_api_key(api_key: Optional[str]) -> Optional[str]:
+    return api_key or os.environ.get("WOS_API_KEY") or os.environ.get("CLARIVATE_API_KEY")
+
+
 async def search_wos_documents(
     client: httpx.AsyncClient,
     query: str,
@@ -594,7 +598,7 @@ async def search_wos_documents(
     Queries Clarivate Web of Science Starter API v1 (/apis/wos-starter/v1/documents)
     with fallback to Web of Science Expanded API (/api/wos) if WOS_API_KEY is configured.
     """
-    key = api_key or os.environ.get("WOS_API_KEY") or os.environ.get("CLARIVATE_API_KEY")
+    key = resolve_wos_api_key(api_key)
     if not key:
         return []
 
@@ -667,7 +671,7 @@ async def enrich_journal_wos_jcr(
     Queries Clarivate Web of Science Journals API (JCR v1: /apis/wos-journals/v1/journals)
     to retrieve Journal Impact Factor (JIF), JCI, and JIF Quartile when WOS_API_KEY is set.
     """
-    key = api_key or os.environ.get("WOS_API_KEY") or os.environ.get("CLARIVATE_API_KEY")
+    key = resolve_wos_api_key(api_key)
     if not key or not issn:
         return None
     headers = {"X-ApiKey": key, "Accept": "application/json"}
