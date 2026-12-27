@@ -20,7 +20,7 @@ dependencies = [
 
 [project.scripts]
 acadsearch = "acadsearch.cli:main"
-acadsearch-mcp = "acadsearch.mcp_server:run_stdio_mcp_server"
+acadsearch-mcp = "acadsearch.mcp_server:main"
 
 [tool.setuptools.packages.find]
 include = ["acadsearch*"]

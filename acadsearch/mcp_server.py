@@ -281,5 +281,9 @@ async def run_stdio_mcp_server() -> None:
             sys.stdout.flush()
 
 
-if __name__ == "__main__":
+def main() -> None:
     asyncio.run(run_stdio_mcp_server())
+
+
+if __name__ == "__main__":
+    main()
